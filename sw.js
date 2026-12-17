@@ -1,5 +1,5 @@
 // オフライン用：アプリのファイルを端末に保存しておく
-const V = 'komadori-v1';
+const V = 'komadori-v2';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'mp4-muxer.js', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

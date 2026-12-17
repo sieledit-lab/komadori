@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#2343ff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,7 +16,8 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#111216);--ink:light-dark(#141414,#f2f2f2);--mute:light-dark(#5b5f6b,#a4a8b3);--line:light-dark(#e3e5ea,#2a2c33);--card:light-dark(#f4f5f8,#1b1d23);--blue:#2343ff;--yel:#ffd23f;--red:#ff4a3d;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%}
+html,body{margin:0;height:100%;touch-action:manipulation}
+button,label,input,select,canvas,.th{touch-action:manipulation}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 button,select,input,label{font:inherit;color:inherit}
 [hidden]{display:none!important}
@@ -925,6 +926,11 @@ addEventListener('keydown',e=>{
 });
 
 /* ================= boot ================= */
+/* iPhone: 連打やピンチで画面が拡大しないようにする */
+let lastTouch=0;
+document.addEventListener("touchend",e=>{const n=Date.now();if(n-lastTouch<350&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();e.target.closest("button,label,canvas,.th")&&e.target.closest("button,label,canvas,.th").click()}lastTouch=n},{passive:false});
+document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
+for(const g of["gesturestart","gesturechange"])document.addEventListener(g,e=>e.preventDefault(),{passive:false});
 renderHome();
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
