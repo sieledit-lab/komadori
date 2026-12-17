@@ -115,7 +115,7 @@ hr{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
 .mbox p{margin:0;color:var(--mute)}
 
 /* camera */
-.cam{position:fixed;inset:0;z-index:30;background:#000;color:#fff;display:flex;flex-direction:column}
+.cam{touch-action:none;position:fixed;inset:0;z-index:30;background:#000;color:#fff;display:flex;flex-direction:column}
 .vw{position:relative;flex:1;overflow:hidden}
 .vw video,.vw img,.vw canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .vw img{pointer-events:none}
@@ -154,7 +154,7 @@ hr{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
     <button class="btn y" id="newP"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z"/></svg>新しい作品</button>
   </div>
   <div class="plist pad" id="plist"></div>
-  <p class="hfoot pad" id="hfoot">作品と写真はこの端末の中だけに保存されます。</p>
+  <p class="hfoot pad"><span id="hfoot">作品と写真はこの端末の中だけに保存されます。</span> バージョン 3</p>
 </section>
 
 <!-- ===== 編集 ===== -->
@@ -716,7 +716,14 @@ $('posM').onclick=()=>{camPos--;camUI()};$('posP').onclick=()=>{camPos++;camUI()
 $('onBtn').onclick=()=>{onOn=!onOn;camUI()};
 $('onA').oninput=e=>{onion.style.opacity=e.target.value/100};
 $('flip').onclick=async()=>{facing=facing==='environment'?'user':'environment';try{await startStream()}catch(e){toast('カメラを切り替えられませんでした')}};
-$('shoot').onclick=async()=>{
+/* シャッター：指が触れた瞬間に撮る。iPhone の「2回タップで拡大」が起きないよう、タッチの既定動作を止める */
+const shootBtn=$('shoot');
+shootBtn.addEventListener('touchstart',e=>{e.preventDefault();shoot()},{passive:false});
+shootBtn.addEventListener('touchend',e=>e.preventDefault(),{passive:false});
+shootBtn.addEventListener('mousedown',e=>{e.preventDefault();shoot()});
+shootBtn.addEventListener('click',e=>{if(e.detail===0)shoot()});
+$('cam').addEventListener('touchend',e=>{e.stopPropagation();if(e.target.closest('input'))return;e.preventDefault();const b=e.target.closest('button');if(b&&b!==shootBtn)b.click()},{passive:false});
+async function shoot(){
   if(shooting||!stream)return;
   const w=vid.videoWidth,h=vid.videoHeight;if(!w)return;
   shooting=true;
